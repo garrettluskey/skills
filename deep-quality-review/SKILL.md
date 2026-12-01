@@ -217,12 +217,12 @@ Then act on the ratings. Only comments that end up accurate with no drift get po
 
 If the drops remove a category's reasons for its score, re-score it with the same rule as step 4.2, and update the table, the overall score and the comment prefixes to match.
 
-**Gate decision (`--gate` only).** Sort the surviving items, inline, whole-file and PR-wide, into two groups:
+**Gate decision (`--gate` only).** Pick out two groups among the surviving items, inline, whole-file and PR-wide:
 
 - **Huge refactor:** an item whose fix means restructuring code well beyond what the PR touches, such as splitting or redesigning an existing class or system, or a change across many files. It belongs in a follow-up, not this PR.
-- **Normal item:** everything else.
+- **Major item:** any other item in a category scored 8 or lower.
 
-Set `event` to `APPROVE` when no normal item survives, meaning the PR scores 10/10 with huge refactors left out. Otherwise set it to `REQUEST_CHANGES`. Huge refactors never cause `REQUEST_CHANGES` on their own. Still post them, each body's issue starting with `Follow-up, not blocking:`.
+Set `event` to `APPROVE` when no major item survives, meaning every category scores 9 or higher with huge refactors left out. Otherwise set it to `REQUEST_CHANGES`. Only major items cause `REQUEST_CHANGES`. Still post huge refactors, each body's issue starting with `Follow-up, not blocking:`.
 
 Write the ratings, the action taken for each comment, the decisions against PR comments and earlier reviews, any unaddressed PR comments noted and, with `--gate`, each item's group and the event to `<tmp>/pr-reviews/<slug>-<N>-quality-audit.md`.
 

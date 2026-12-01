@@ -33,6 +33,10 @@ Decide keep or drop first. Check these only on tests the lists above keep:
 - **Flakiness.** Sleeps, real time, real network, or order dependence between tests.
 - **Setup.** Arrange code so long the point of the test gets lost.
 
+## The suite
+
+- **Suite architecture.** Assess the suite as architecture: are tests grouped into at most E2E/System/Component, is there one framework, and what does a full run cost?
+
 List each test to drop as its own item: `path:line: drop <TestName>. <why it's low value>.`
 
 Use N/A only when the PR adds no tests and no testable logic.

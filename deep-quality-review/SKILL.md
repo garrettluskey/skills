@@ -133,7 +133,7 @@ Write the review payload to `<tmp>/pr-reviews/<slug>-<N>-quality-review.json`. T
 - The body ends with **Ran On**: the platform the review ran on (the app or harness, such as Claude Code or Codex), the model the reviewers ran on, and the reasoning effort, as the harness or the user reports them. Write `unknown` for any the harness doesn't report. Each line ends in two spaces, so the three lines render separately.
 - `comments` holds the line-range items on the PR head, with `start_line` left out for a single line. `file_comments` holds the whole-file items.
 - PR-wide items go in the review body as bullets after the table, in the same `**<Category> (<score>)**: ` form. Leave the bullets out when there are none.
-- With `--gate`, the payload also gets `"event": "APPROVE"` or `"event": "REQUEST_CHANGES"`, set by the gate decision in step 6. In the body, replace "This is a quality score, not a merge gate." with "Comments marked follow-up are huge refactors and don't block this PR." Drop that sentence when there are no follow-up items, and drop the whole line for an `APPROVE` with no comments.
+- With `--gate`, the payload also gets `"event": "APPROVE"` or `"event": "REQUEST_CHANGES"`, set by the gate decision in step 6. In the body, replace "This is a quality score, not a merge gate." with "Comments marked nit or follow-up don't block this PR." Drop that sentence when there are no nit or follow-up items, and drop the whole line for an `APPROVE` with no comments.
 - One point per comment, or one per category in a merged item. Every comment body uses this layout, whatever its length:
 
   ````markdown
@@ -217,12 +217,13 @@ Then act on the ratings. Only comments that end up accurate with no drift get po
 
 If the drops remove a category's reasons for its score, re-score it with the same rule as step 4.2, and update the table, the overall score and the comment prefixes to match.
 
-**Gate decision (`--gate` only).** Sort the surviving items, inline, whole-file and PR-wide, into two groups:
+**Gate decision (`--gate` only).** Sort the surviving items, inline, whole-file and PR-wide, into three groups:
 
 - **Huge refactor:** an item whose fix means restructuring code well beyond what the PR touches, such as splitting or redesigning an existing class or system, or a change across many files. It belongs in a follow-up, not this PR.
+- **Nit:** an item in a category scored 9 or higher.
 - **Normal item:** everything else.
 
-Set `event` to `APPROVE` when no normal item survives, meaning the PR scores 10/10 with huge refactors left out. Otherwise set it to `REQUEST_CHANGES`. Huge refactors never cause `REQUEST_CHANGES` on their own. Still post them, each body's issue starting with `Follow-up, not blocking:`.
+Set `event` to `APPROVE` when no normal item survives, meaning the PR scores 10/10 or only nits and huge refactors remain. Otherwise set it to `REQUEST_CHANGES`. Nits and huge refactors never cause `REQUEST_CHANGES` on their own. Still post them, each nit's issue starting with `Nit:` and each huge refactor's with `Follow-up, not blocking:`.
 
 Write the ratings, the action taken for each comment, the decisions against PR comments and earlier reviews, any unaddressed PR comments noted and, with `--gate`, each item's group and the event to `<tmp>/pr-reviews/<slug>-<N>-quality-audit.md`.
 
@@ -243,6 +244,6 @@ Post as the host file's **Post** says. It covers two steps:
 
 Remove the worktree (`git -C "$clone" worktree remove --force <path>`) and delete the `pr-<N>` branch. Keep the clone for next time.
 
-Report in chat: the overall score, the score table, the lowest category's top comments, the audit counts (posted, fixed, moved, dropped), how many items were dropped for or kept over an earlier comment or ask, any unaddressed PR comments that affect scope, overlap or direction, and the review URL. With `--gate`, also report the event and how many posted items are follow-up refactors.
+Report in chat: the overall score, the score table, the lowest category's top comments, the audit counts (posted, fixed, moved, dropped), how many items were dropped for or kept over an earlier comment or ask, any unaddressed PR comments that affect scope, overlap or direction, and the review URL. With `--gate`, also report the event and how many posted items are nits and follow-up refactors.
 
 **Local mode:** there's nothing to clean up. Report in chat: the overall score, the score table, the lowest category's top items, the audit counts (kept, fixed, moved, dropped), and the absolute path of the report.

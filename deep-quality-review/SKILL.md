@@ -220,7 +220,7 @@ If the drops remove a category's reasons for its score, re-score it with the sam
 **Gate decision (`--gate` only).** Pick out two groups among the surviving items, inline, whole-file and PR-wide:
 
 - **Huge refactor:** an item whose fix means restructuring code well beyond what the PR touches, such as splitting or redesigning an existing class or system, or a change across many files. It belongs in a follow-up, not this PR.
-- **Major item:** any other finding that is not a nit.
+- **Major item:** any other finding that is not a nit. A nit is a finding whose fix changes a single line.
 
 Set `event` to `APPROVE` when no major item survives. Otherwise set it to `REQUEST_CHANGES`. Only major items cause `REQUEST_CHANGES`. Still post huge refactors, each body's issue starting with `Follow-up, not blocking:`.
 

@@ -34,19 +34,20 @@ An added file is one hunk, so any range in it works. A modified file needs both 
 
 The payload cites lines as relative links, `[text](<path>#L<start>)` or `#L<start>-L<end>`. Before posting or editing a body, point each one at the scored commit, `https://github.com/<owner>/<repo>/blob/<commit_id>/<path>#L<start>-L<end>`. The Post step's first script does this for the whole payload.
 
-## Earlier review threads
+## PR comments and reviews
 
-Every review thread on the PR, resolved ones included, with its path, line and comments, then every review body:
+Every conversation comment on the PR (`#issuecomment-...`), every review thread (resolved ones included) with its path and line, and every non-empty review body:
 
 ```bash
+gh api repos/<owner>/<repo>/issues/<N>/comments --paginate --jq '.[] | {user: .user.login, created_at, body}'
 gh api graphql --paginate -F owner='<owner>' -F name='<repo>' -F number=<N> -f query='
   query($owner:String!,$name:String!,$number:Int!,$endCursor:String){
     repository(owner:$owner,name:$name){pullRequest(number:$number){
       reviewThreads(first:100,after:$endCursor){
         pageInfo{hasNextPage endCursor}
-        nodes{isResolved isOutdated path line comments(first:50){nodes{author{login} body}}}
+        nodes{isResolved isOutdated path line comments(first:50){nodes{author{login} createdAt body}}}
       }}}}' --jq '.data.repository.pullRequest.reviewThreads.nodes[]'
-gh api repos/<owner>/<repo>/pulls/<N>/reviews --paginate --jq '.[] | select(.body != "") | {user: .user.login, state, body}'
+gh api repos/<owner>/<repo>/pulls/<N>/reviews --paginate --jq '.[] | select(.body != "") | {user: .user.login, state, submitted_at, body}'
 ```
 
 ## Edit a posted review

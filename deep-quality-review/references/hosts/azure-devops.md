@@ -102,9 +102,9 @@ with open(path + ".open", "w", encoding="utf-8") as out:
 EOF
 ```
 
-## Earlier review threads
+## PR comments and reviews
 
-Every comment thread on the PR from any reviewer, whatever its status, with its path and line. System threads (votes, pushes) are left out:
+Every non-system comment thread on the PR, general conversation comments (`path: null`) and file threads alike, from anyone and whatever its status. System threads (votes, pushes) are left out:
 
 ```bash
 ado "$api/threads?$v" | python -c "
@@ -114,7 +114,7 @@ for t in json.load(sys.stdin)['value']:
     if not cs: continue
     ctx=t.get('threadContext') or {}
     print(json.dumps({'status':t.get('status'),'path':ctx.get('filePath'),'line':(ctx.get('rightFileStart') or {}).get('line'),
-        'comments':[{'author':c['author']['displayName'],'content':c.get('content','')} for c in cs]}))
+        'comments':[{'author':c['author']['displayName'],'created':c.get('publishedDate'),'content':c.get('content','')} for c in cs]}))
 "
 ```
 

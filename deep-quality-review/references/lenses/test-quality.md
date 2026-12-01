@@ -28,6 +28,7 @@ Agents can review code statically far more cheaply than a team can maintain test
 Decide keep or drop first. Check these only on tests the lists above keep:
 
 - **Missing tests.** New non-trivial logic, or a bug fix, with no test of that behaviour. Score this down and name the test to add.
+- **Name and level.** Can each new test's name be read as a requirement, and does its level match that requirement?
 - **Assertions.** Specific to the outcome, not `NotNull` or "didn't throw" when a real value can be checked.
 - **Flakiness.** Sleeps, real time, real network, or order dependence between tests.
 - **Setup.** Arrange code so long the point of the test gets lost.

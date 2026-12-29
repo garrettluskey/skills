@@ -7,8 +7,8 @@ description: Score a pull request on GitHub or Azure DevOps, or the local change
 
 Arguments (`$ARGUMENTS` or the request) pick the mode:
 
-- **PR mode:** a PR number, PR URL, or `owner/repo#N`. Score the PR and post the result to it as a review comment. `--gate` makes the review a merge gate that approves or requests changes (see step 6). `--dry-run` builds and audits the review, gate decision included, but doesn't post it.
-- **Local mode:** no PR given. Score the changes in the current repo and write a report. Nothing is posted. `--base <ref>` sets what to compare against. `--gate` has no effect.
+- **PR mode:** a PR number, PR URL, or `owner/repo#N`. Score the PR and post the result to it as a review comment. `--gate` makes the review a merge gate that approves or requests changes (see step 6). `--live-run`, used with `--gate`, also holds approval until the PR shows a live run of its final code. `--dry-run` builds and audits the review, gate decision included, but doesn't post it.
+- **Local mode:** no PR given. Score the changes in the current repo and write a report. Nothing is posted. `--base <ref>` sets what to compare against. `--gate` and `--live-run` have no effect.
 
 This scores code quality. It is not a bug hunt. By default it is not a merge gate either: it never approves, requests changes or votes, and a PR-mode review is posted as comments only. Only `--gate` makes it approve or request changes. For correctness bugs, point the user to a different review.
 
@@ -219,13 +219,15 @@ If the drops remove a category's reasons for its score, re-score it with the sam
 
 **Gate decision (`--gate` only).** A major item is anything more than polish the author could ignore. Drop every item whose fix restructures code well beyond what the PR touches, and file the major ones as issues in step 7. If a major item is left, set `event` to `REQUEST_CHANGES`. Otherwise set it to `APPROVE` and drop every remaining item and any mention of it in the body. Keep the scores either way.
 
-Write the ratings, the action taken for each comment, the decisions against PR comments and earlier reviews, any unaddressed PR comments noted and, with `--gate`, the event to `<tmp>/pr-reviews/<slug>-<N>-quality-audit.md`.
+**Live-run rule (`--gate --live-run` only).** Apply `references/live-run.md` after the gate decision.
+
+Write the ratings, the action taken for each comment, the decisions against PR comments and earlier reviews, any unaddressed PR comments noted and, with `--gate`, the event and any live-run result to `<tmp>/pr-reviews/<slug>-<N>-quality-audit.md`.
 
 To audit a review that is already posted, run this step on its comments, then apply the result as the host file's **Edit a posted review** says.
 
 If the head SHA has changed since step 1, re-fetch it and the PR comments and rerun the reviewers before posting. With `--dry-run`, skip step 7: clean up the worktree and branch as in step 8, then print the review and audit file paths.
 
-**Local mode:** audit the report items the same way, skipping the PR-comments check and the gate decision, then rewrite the report with the result. Write the audit to `<tmp>/local-reviews/<repo>-<branch>-quality-audit.md`, then skip step 7.
+**Local mode:** audit the report items the same way, skipping the PR-comments check, the gate decision and the live-run rule, then rewrite the report with the result. Write the audit to `<tmp>/local-reviews/<repo>-<branch>-quality-audit.md`, then skip step 7.
 
 ## 7. Post
 
@@ -239,6 +241,6 @@ Post as the host file's **Post** says, which covers the first two steps:
 
 Remove the worktree (`git -C "$clone" worktree remove --force <path>`) and delete the `pr-<N>` branch. Keep the clone for next time.
 
-Report in chat: the overall score, the score table, the lowest category's top comments, the audit counts (posted, fixed, moved, dropped), how many items were dropped for or kept over an earlier comment or ask, any unaddressed PR comments that affect scope, overlap or direction, and the review URL. With `--gate`, also report the event and the URL of each issue filed.
+Report in chat: the overall score, the score table, the lowest category's top comments, the audit counts (posted, fixed, moved, dropped), how many items were dropped for or kept over an earlier comment or ask, any unaddressed PR comments that affect scope, overlap or direction, and the review URL. With `--gate`, also report the event, the URL of each issue filed and the items an `APPROVE` left out, with file and line. With `--live-run`, add the result (not needed, shown, not possible or missing) and a one-sentence reason.
 
 **Local mode:** there's nothing to clean up. Report in chat: the overall score, the score table, the lowest category's top items, the audit counts (kept, fixed, moved, dropped), and the absolute path of the report.

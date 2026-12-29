@@ -133,7 +133,7 @@ Write the review payload to `<tmp>/pr-reviews/<slug>-<N>-quality-review.json`. T
 - The body ends with **Ran On**: the platform the review ran on (the app or harness, such as Claude Code or Codex), the model the reviewers ran on, and the reasoning effort, as the harness or the user reports them. Write `unknown` for any the harness doesn't report. Each line ends in two spaces, so the three lines render separately.
 - `comments` holds the line-range items on the PR head, with `start_line` left out for a single line. `file_comments` holds the whole-file items.
 - PR-wide items go in the review body as bullets after the table, in the same `**<Category> (<score>)**: ` form. Leave the bullets out when there are none.
-- With `--gate`, the payload also gets `"event": "APPROVE"` or `"event": "REQUEST_CHANGES"`, set by the gate decision in step 6. In the body, replace "This is a quality score, not a merge gate." with "Comments marked follow-up are huge refactors and don't block this PR." Drop that sentence when there are no follow-up items, and drop the whole line for an `APPROVE` with no comments.
+- With `--gate`, the payload also gets `"event": "APPROVE"` or `"event": "REQUEST_CHANGES"`, set by the gate decision in step 6. In the body, drop "This is a quality score, not a merge gate." For an `APPROVE`, drop the whole line.
 - One point per comment, or one per category in a merged item. Every comment body uses this layout, whatever its length:
 
   ````markdown
@@ -217,15 +217,9 @@ Then act on the ratings. Only comments that end up accurate with no drift get po
 
 If the drops remove a category's reasons for its score, re-score it with the same rule as step 4.2, and update the table, the overall score and the comment prefixes to match.
 
-**Gate decision (`--gate` only).** Pick out three groups among the surviving items, inline, whole-file and PR-wide:
+**Gate decision (`--gate` only).** A major item is anything more than polish the author could ignore. Drop every item whose fix restructures code well beyond what the PR touches, and file the major ones as issues in step 7. If a major item is left, set `event` to `REQUEST_CHANGES`. Otherwise set it to `APPROVE` and drop every remaining item and any mention of it in the body. Keep the scores either way.
 
-- **Huge refactor:** an item whose fix means restructuring code well beyond what the PR touches, such as splitting or redesigning an existing class or system, or a change across many files. It belongs in a follow-up, not this PR.
-- **Nit:** a minor point of polish that the author could choose to ignore.
-- **Major item:** any other finding that is not a nit.
-
-Set `event` to `APPROVE` when no major item survives. Otherwise set it to `REQUEST_CHANGES`. Only major items cause `REQUEST_CHANGES`. Still post huge refactors, each body's issue starting with `Follow-up, not blocking:`.
-
-Write the ratings, the action taken for each comment, the decisions against PR comments and earlier reviews, any unaddressed PR comments noted and, with `--gate`, each item's group and the event to `<tmp>/pr-reviews/<slug>-<N>-quality-audit.md`.
+Write the ratings, the action taken for each comment, the decisions against PR comments and earlier reviews, any unaddressed PR comments noted and, with `--gate`, the event to `<tmp>/pr-reviews/<slug>-<N>-quality-audit.md`.
 
 To audit a review that is already posted, run this step on its comments, then apply the result as the host file's **Edit a posted review** says.
 
@@ -235,15 +229,16 @@ If the head SHA has changed since step 1, re-fetch it and the PR comments and re
 
 ## 7. Post
 
-Post as the host file's **Post** says. It covers two steps:
+Post as the host file's **Post** says, which covers the first two steps:
 
 1. **Resolve the earlier quality reviews.** Find this skill's earlier reviews on the PR by the `<!-- deep-quality-review -->` marker. Resolve each old comment whose finding the author addressed. Drop the marker from an old body only once it holds no open findings, so the next run still checks the ones left open.
 2. **Post the review** from the payload, and note the review URL it gives back. With `--gate`, the host file's **Post** also records the event. If that fails, report the error. Never fall back to a comment-only review in gate mode.
+3. **File the refactor issues** (`--gate` only), one per major refactor dropped in step 6, following the repo's issue conventions. Skip one that an open or closed issue already covers. Link the PR and the lines, and leave the issue out of the review.
 
 ## 8. Clean up and report
 
 Remove the worktree (`git -C "$clone" worktree remove --force <path>`) and delete the `pr-<N>` branch. Keep the clone for next time.
 
-Report in chat: the overall score, the score table, the lowest category's top comments, the audit counts (posted, fixed, moved, dropped), how many items were dropped for or kept over an earlier comment or ask, any unaddressed PR comments that affect scope, overlap or direction, and the review URL. With `--gate`, also report the event and how many posted items are follow-up refactors.
+Report in chat: the overall score, the score table, the lowest category's top comments, the audit counts (posted, fixed, moved, dropped), how many items were dropped for or kept over an earlier comment or ask, any unaddressed PR comments that affect scope, overlap or direction, and the review URL. With `--gate`, also report the event and the URL of each issue filed.
 
 **Local mode:** there's nothing to clean up. Report in chat: the overall score, the score table, the lowest category's top items, the audit counts (kept, fixed, moved, dropped), and the absolute path of the report.

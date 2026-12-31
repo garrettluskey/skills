@@ -209,6 +209,8 @@ Then act on the ratings. Only comments that end up accurate with no drift get po
 - **Drift:** drop a prefix category whose lens doesn't cover the point, cut the part that belongs to another category, or move the whole comment to that category with its prefix and score. Check the move doesn't duplicate a comment already there.
 - **Low quality:** drop it, or tighten it to one point.
 
+**False test coverage (`--gate` only).** If a test would still pass with the specific regression it claims to catch, keep the verified finding as a major item and set `event` to `REQUEST_CHANGES`. A planned follow-up does not clear this blocker on the current PR.
+
 **Check against PR comments and earlier reviews.** Using every PR conversation comment, review body and review thread on the PR (from anyone, resolved ones included; re-fetch as the host file's **PR comments and reviews** says if new comments may have landed since step 1), compare each surviving item with them:
 
 - **Contradicts an earlier ask** (including code or wording the author changed because of one): keep whichever is more valuable. If the earlier ask wins, drop the new item and count it as dropped. If the new item wins, keep it and say in one clause of its body that it replaces the earlier ask.
